@@ -340,6 +340,19 @@ impl Ui {
         }
     }
 
+    /// Opens a terminal in the selected folder, or in the folder holding the selected file.
+    fn open_terminal(&self, row: i32) {
+        let dir = {
+            let hits = self.hits.borrow();
+            let Some(hit) = hits.get(row.max(0) as usize) else { return };
+            if hit.is_dir { hit.path.clone() } else { hit.path.parent().unwrap_or(Path::new("/")).to_path_buf() }
+        };
+        self.hide();
+        let mut dir_arg = std::ffi::OsString::from("--dir=");
+        dir_arg.push(&dir);
+        spawn_detached(&["uwsm-app".into(), "--".into(), "xdg-terminal-exec".into(), dir_arg]);
+    }
+
     fn open(&self, row: i32, reveal: bool) {
         let target = {
             let hits = self.hits.borrow();
@@ -360,6 +373,12 @@ fn launch(path: &Path) {
     } else {
         cmd.extend(["xdg-open".into(), path.into()]);
     }
+    spawn_detached(&cmd);
+}
+
+/// Runs `uwsm-app -- <command>` (or the bare command if uwsm-app is missing)
+/// and reaps it in the background.
+fn spawn_detached(cmd: &[std::ffi::OsString]) {
     let child = std::process::Command::new(&cmd[0])
         .args(&cmd[1..])
         .stdin(std::process::Stdio::null())
@@ -500,8 +519,12 @@ fn connect_signals(ui: &Rc<Ui>) {
                 gdk::Key::Escape => {
                     if ui2.entry.text().is_empty() { ui2.hide() } else { ui2.entry.set_text("") }
                 }
-                gdk::Key::Down | gdk::Key::Tab => ui2.move_selection(1),
-                gdk::Key::Up | gdk::Key::ISO_Left_Tab => ui2.move_selection(-1),
+                gdk::Key::Down => ui2.move_selection(1),
+                gdk::Key::Up => ui2.move_selection(-1),
+                gdk::Key::Tab | gdk::Key::ISO_Left_Tab => {
+                    let row = ui2.list.selected_row().map(|r| r.index()).unwrap_or(0);
+                    ui2.open_terminal(row);
+                }
                 gdk::Key::n if ctrl => ui2.move_selection(1),
                 gdk::Key::p if ctrl => ui2.move_selection(-1),
                 gdk::Key::Page_Down => ui2.move_selection(VISIBLE_ROWS - 1),

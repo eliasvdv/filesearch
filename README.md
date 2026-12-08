@@ -17,7 +17,8 @@ It indexes your whole disk in memory (about 1 million files in about a second), 
 |-----|--------|
 | Enter / click | Open the file (Neovim for text, default app otherwise) |
 | Ctrl+Enter | Open the folder the file is in |
-| ↑ ↓, Tab, Ctrl+N / Ctrl+P | Move through results |
+| Tab | Open a terminal in the selected folder (or the folder the selected file is in) |
+| ↑ ↓, Ctrl+N / Ctrl+P | Move through results |
 | Page Up / Page Down | Move a page |
 | Esc | Clear the search, press again to close |
 
@@ -25,7 +26,7 @@ It indexes your whole disk in memory (about 1 million files in about a second), 
 
 - A Wayland compositor that supports `wlr-layer-shell` (Hyprland, Sway, ...)
 - `gtk4` and `gtk4-layer-shell`
-- `nvim`, `xdg-terminal-exec` and `xdg-open` for opening files (`uwsm-app` is used when present)
+- `nvim`, `xdg-terminal-exec` and `xdg-open` for opening files and folders (`uwsm-app` is used when present)
 
 On Arch: `sudo pacman -S gtk4 gtk4-layer-shell`
 
